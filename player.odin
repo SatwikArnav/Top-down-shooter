@@ -182,12 +182,15 @@ local_to_world :: proc(dest, pivot, local: rl.Vector2, c, s: f32) -> rl.Vector2 
 }
 
 draw_player_shadow :: proc() {
+	ps := ENTITY_SCALE
+	// gun_origin is at the torso; shoes end ~49*ps below that.
+	feet_y := player.pos.y + 49 * ps
 	rl.DrawEllipse(
 		i32(player.pos.x),
-		i32(player.pos.y),
-		20 * ENTITY_SCALE,
-		5 * ENTITY_SCALE,
-		rl.Color{0, 0, 0, 80},
+		i32(feet_y),
+		10 * ps,
+		sc(6),
+		rl.Color{0, 0, 0, 90},
 	)
 }
 
