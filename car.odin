@@ -136,12 +136,37 @@ draw_car :: proc() {
 	}
 }
 
+draw_ellipse_rotated :: proc(center: rl.Vector2, rad_h, rad_v, rotation_deg: f32, color: rl.Color) {
+	@(static) points: [18]rl.Vector2
+	segments :: 16
+
+	points[0] = center
+	rot := rotation_deg * (math.PI / 180.0)
+	cos_r := math.cos(rot)
+	sin_r := math.sin(rot)
+
+	for i in 0 ..< segments {
+		t := f32(i) / f32(segments) * (2.0 * math.PI)
+		lx := math.cos(t) * rad_h
+		ly := math.sin(t) * rad_v
+		points[i + 1] = {
+			center.x + lx * cos_r - ly * sin_r,
+			center.y + lx * sin_r + ly * cos_r,
+		}
+	}
+	points[segments + 1] = points[1]
+	rl.DrawTriangleFan(&points[0], segments + 2, color)
+}
+
 draw_car_shadow :: proc() {
-	rl.DrawEllipse(
-		i32(car.pos.x),
-		i32(car.pos.y + sc(4)),
+	fwd := car_dir_forward(car.dir)
+	rotation_deg := math.atan2(fwd.y, fwd.x) * RAD2DEG
+	center := rl.Vector2{car.pos.x, car.pos.y + sc(4)}
+	draw_ellipse_rotated(
+		center,
 		car.collider_r * 1.1,
 		car.collider_r * 0.45,
+		rotation_deg,
 		rl.Color{0, 0, 0, 90},
 	)
 }
