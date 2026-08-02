@@ -20,6 +20,9 @@ handle_shooting :: proc(gun: Gun, aim: AimState, anim: ^GunAnimState, dt: f32) {
 	if car.occupied {
 		trigger = false
 	}
+	if rl.IsKeyDown(.G) || rl.IsKeyReleased(.G) {
+		trigger = false
+	}
 
 	if !trigger || anim.shoot_cooldown > 0 {
 		return

@@ -51,7 +51,7 @@ draw_hud :: proc(gun: Gun) {
 
 	rl.DrawRectangle(0, SCREEN_HEIGHT - 35, SCREEN_WIDTH, 35, rl.Color{10, 14, 22, 240})
 	rl.DrawText(
-		"[WASD] Move  |  [E] Enter/Exit Car  |  [MOUSE AIM] Rotate  |  [CLICK] Fire  |  [1-4] Weapons  |  [R] Reset",
+		"[WASD] Move  |  [E] Enter/Exit Car  |  [MOUSE AIM] Rotate  |  [CLICK] Fire  |  [HOLD G] Grenade  |  [1-4] Weapons  |  [R] Reset",
 		15,
 		SCREEN_HEIGHT - 24,
 		14,

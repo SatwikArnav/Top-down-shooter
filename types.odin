@@ -121,6 +121,14 @@ Bullet :: struct {
 	texture: rl.Texture2D,
 }
 
+Grenade :: struct {
+	pos:    rl.Vector2,
+	vel:    rl.Vector2,
+	z:      f32,
+	z_vel:  f32,
+	active: bool,
+}
+
 Casing :: struct {
 	pos:        rl.Vector2,
 	vel:        rl.Vector2,
@@ -164,6 +172,13 @@ Skid_Mark :: struct {
 	pos:      rl.Vector2,
 	rad_x:    f32,
 	rad_y:    f32,
+	life:     f32,
+	max_life: f32,
+	active:   bool,
+}
+
+ExplosionFlash :: struct {
+	pos:      rl.Vector2,
 	life:     f32,
 	max_life: f32,
 	active:   bool,

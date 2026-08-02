@@ -87,6 +87,37 @@ draw_entity_shadows :: proc() {
 		draw_player_shadow()
 	}
 	draw_car_shadow()
-	draw_npc_shadows()
 	draw_target_shadows()
+}
+
+update_explosion_flashes :: proc(dt: f32) {
+	for i in 0 ..< MAX_EXPLOSION_FLASHES {
+		flash := &explosion_flashes[i]
+		if !flash.active {
+			continue
+		}
+		flash.life -= dt
+		if flash.life <= 0 {
+			flash.active = false
+		}
+	}
+}
+
+draw_explosion_flashes :: proc() {
+	for i in 0 ..< MAX_EXPLOSION_FLASHES {
+		flash := explosion_flashes[i]
+		if !flash.active {
+			continue
+		}
+
+		t := flash.life / flash.max_life
+		progress := 1.0 - t
+		radius := GRENADE_BLAST_RADIUS * (0.35 + progress * 0.85)
+
+		// Layered golden glow: hot core → gold → orange fringe.
+		rl.DrawCircleV(flash.pos, radius * 0.3, rl.Color{255, 250, 200, u8(t * 160)})
+		rl.DrawCircleV(flash.pos, radius * 0.55, rl.Color{255, 220, 60, u8(t * 110)})
+		rl.DrawCircleV(flash.pos, radius * 0.8, rl.Color{255, 160, 20, u8(t * 70)})
+		rl.DrawCircleV(flash.pos, radius, rl.Color{255, 90, 5, u8(t * 35)})
+	}
 }

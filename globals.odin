@@ -13,12 +13,18 @@ casing_count: int = 0
 bullets: [MAX_BULLETS]Bullet
 bullet_count: int = 0
 
+grenades: [MAX_GRENADES]Grenade
+grenade_cooldown: f32 = 0.0
+grenade_charging: bool = false
+
 particles: [MAX_PARTICLES]Particle
 
 blood_spots: [MAX_BLOOD]BloodSpot
 blood_spot_count: int = 0
 
 skid_marks: [MAX_SKID_MARKS]Skid_Mark
+
+explosion_flashes: [MAX_EXPLOSION_FLASHES]ExplosionFlash
 
 // Weapons
 guns: [4]Gun

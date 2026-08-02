@@ -49,78 +49,8 @@ draw_player_and_gun :: proc(gun: Gun, aim: AimState, anim: GunAnimState) {
 	draw_gun_pos := rl.Vector2{aim.gun_origin.x + recoil_offset.x, aim.gun_origin.y + recoil_offset.y}
 	gun_rot_deg := (aim.aim_angle * RAD2DEG) + recoil_rot
 
-	ps := ENTITY_SCALE
-	leg_offset_l := math.sin(player.walk_timer) * 7.0 * ps
-	leg_offset_r := -leg_offset_l
-	shoe_lift_l := math.clamp(-math.cos(player.walk_timer) * 4.0 * ps, 0.0, 4.0 * ps)
-	shoe_lift_r := math.clamp(math.cos(player.walk_timer) * 4.0 * ps, 0.0, 4.0 * ps)
-
-	// Legs
-	rl.DrawRectangleV(
-		{aim.gun_origin.x - 7 * ps, aim.gun_origin.y + 20 * ps + leg_offset_l},
-		{6 * ps, 28 * ps},
-		rl.Color{40, 50, 70, 255},
-	)
-	rl.DrawRectangleV(
-		{aim.gun_origin.x + 1 * ps, aim.gun_origin.y + 20 * ps + leg_offset_r},
-		{6 * ps, 28 * ps},
-		rl.Color{40, 50, 70, 255},
-	)
-	// Shoes
-	rl.DrawRectangleV(
-		{aim.gun_origin.x - 8 * ps, aim.gun_origin.y + 44 * ps + leg_offset_l - shoe_lift_l},
-		{8 * ps, 5 * ps},
-		rl.Color{20, 25, 35, 255},
-	)
-	rl.DrawRectangleV(
-		{aim.gun_origin.x, aim.gun_origin.y + 44 * ps + leg_offset_r - shoe_lift_r},
-		{8 * ps, 5 * ps},
-		rl.Color{20, 25, 35, 255},
-	)
-	// Hips
-	rl.DrawRectangleV(
-		{aim.gun_origin.x - 10 * ps, aim.gun_origin.y + 12 * ps},
-		{20 * ps, 10 * ps},
-		rl.Color{50, 60, 85, 255},
-	)
-	// Torso
-	rl.DrawRectangleV(
-		{aim.gun_origin.x - 11 * ps, aim.gun_origin.y - 8 * ps},
-		{22 * ps, 22 * ps},
-		rl.Color{0, 120, 80, 255},
-	)
-	rl.DrawRectangleLinesEx(
-		{aim.gun_origin.x - 11 * ps, aim.gun_origin.y - 8 * ps, 22 * ps, 22 * ps},
-		1,
-		rl.Color{0, 80, 60, 255},
-	)
-	// Collar
-	rl.DrawRectangleV(
-		{aim.gun_origin.x - 5 * ps, aim.gun_origin.y - 8 * ps},
-		{10 * ps, 4 * ps},
-		rl.Color{0, 160, 110, 255},
-	)
-	// Neck & head
-	rl.DrawRectangleV(
-		{aim.gun_origin.x - 3 * ps, aim.gun_origin.y - 14 * ps},
-		{6 * ps, 8 * ps},
-		rl.Color{230, 195, 160, 255},
-	)
-	rl.DrawCircleV({aim.gun_origin.x, aim.gun_origin.y - 22 * ps}, 11 * ps, rl.Color{240, 205, 170, 255})
-	rl.DrawCircleLines(
-		i32(aim.gun_origin.x),
-		i32(aim.gun_origin.y - 22 * ps),
-		11 * ps,
-		rl.Color{180, 150, 120, 255},
-	)
-	// Hair
-	rl.DrawCircleV({aim.gun_origin.x, aim.gun_origin.y - 26 * ps}, 9 * ps, rl.Color{50, 35, 25, 255})
-	rl.DrawCircleLines(
-		i32(aim.gun_origin.x),
-		i32(aim.gun_origin.y - 26 * ps),
-		9 * ps,
-		rl.Color{25, 18, 12, 255},
-	)
+	// Military stick-figure body (from military_outpost prototype), scaled to ENTITY_SCALE.
+	draw_player_body(aim.gun_origin, player.walk_timer)
 
 	src_h := gun.frame_h
 	if aim.is_flipped {
@@ -143,7 +73,7 @@ draw_player_and_gun :: proc(gun: Gun, aim: AimState, anim: GunAnimState) {
 
 	rl.DrawTexturePro(gun.tex_shoot, src_rec, dest_rec, pivot_origin, gun_rot_deg, rl.WHITE)
 
-	// Hands on the grip
+	// Palms on the grip — no arm shapes on the torso, just hands at the gun.
 	gun_rad := gun_rot_deg * (math.PI / 180.0)
 	cos_g := math.cos(gun_rad)
 	sin_g := math.sin(gun_rad)
@@ -181,15 +111,57 @@ local_to_world :: proc(dest, pivot, local: rl.Vector2, c, s: f32) -> rl.Vector2 
 	return {dest.x + c * ox - s * oy, dest.y + s * ox + c * oy}
 }
 
+// 3/4 military soldier body — torso/legs/helmet only; hands drawn on the gun sprite.
+draw_player_body :: proc(pos: rl.Vector2, walk_t: f32) {
+	ps := ENTITY_SCALE
+	leg_l := math.sin(walk_t) * 7.0 * ps
+	leg_r := -leg_l
+	lift_l := math.clamp(-math.cos(walk_t) * 4.0 * ps, 0.0, 4.0 * ps)
+	lift_r := math.clamp(math.cos(walk_t) * 4.0 * ps, 0.0, 4.0 * ps)
+
+	pants := rl.Color{48, 58, 42, 255}
+	boots := rl.Color{25, 22, 18, 255}
+	torso := rl.Color{70, 95, 55, 255}
+	torso_edge := rl.Color{45, 65, 35, 255}
+	skin := rl.Color{220, 185, 150, 255}
+	helmet := rl.Color{55, 75, 45, 255}
+
+	// Legs
+	rl.DrawRectangleV({pos.x - 7 * ps, pos.y + 12 * ps + leg_l}, {6 * ps, 22 * ps}, pants)
+	rl.DrawRectangleV({pos.x + 1 * ps, pos.y + 12 * ps + leg_r}, {6 * ps, 22 * ps}, pants)
+	// Boots
+	rl.DrawRectangleV({pos.x - 8 * ps, pos.y + 32 * ps + leg_l - lift_l}, {8 * ps, 5 * ps}, boots)
+	rl.DrawRectangleV({pos.x, pos.y + 32 * ps + leg_r - lift_r}, {8 * ps, 5 * ps}, boots)
+	// Hips
+	rl.DrawRectangleV({pos.x - 9 * ps, pos.y + 6 * ps}, {18 * ps, 8 * ps}, pants)
+	// Torso
+	rl.DrawRectangleV({pos.x - 10 * ps, pos.y - 10 * ps}, {20 * ps, 18 * ps}, torso)
+	rl.DrawRectangleLinesEx({pos.x - 10 * ps, pos.y - 10 * ps, 20 * ps, 18 * ps}, 1, torso_edge)
+	// Pouches
+	rl.DrawRectangleV({pos.x - 8 * ps, pos.y - 2 * ps}, {5 * ps, 6 * ps}, rl.Color{40, 45, 30, 255})
+	rl.DrawRectangleV({pos.x + 3 * ps, pos.y - 2 * ps}, {5 * ps, 6 * ps}, rl.Color{40, 45, 30, 255})
+	// Neck + head
+	rl.DrawRectangleV({pos.x - 2.5 * ps, pos.y - 15 * ps}, {5 * ps, 6 * ps}, skin)
+	rl.DrawCircleV({pos.x, pos.y - 22 * ps}, 9 * ps, skin)
+	// Helmet
+	rl.DrawCircleV({pos.x, pos.y - 24 * ps}, 9.5 * ps, helmet)
+	rl.DrawRectangleV({pos.x - 9 * ps, pos.y - 24 * ps}, {18 * ps, 6 * ps}, helmet)
+	// Visor
+	rl.DrawRectangleV({pos.x - 6 * ps, pos.y - 23 * ps}, {12 * ps, 3 * ps}, rl.Color{30, 40, 35, 200})
+}
+
 draw_player_shadow :: proc() {
 	ps := ENTITY_SCALE
-	// gun_origin is at the torso; shoes end ~49*ps below that.
-	feet_y := player.pos.y + 49 * ps
+	// Match draw_player_body boot soles (32*ps + 5*ps height at rest).
+	boot_bottom := 37.0 * ps
+	shadow_v := 5.0 * ps
+	// Ellipse center sits below the soles so the top edge meets boot bottom — feet overlap shadow.
+	shadow_y := player.pos.y + boot_bottom + shadow_v
 	rl.DrawEllipse(
 		i32(player.pos.x),
-		i32(feet_y),
+		i32(shadow_y),
 		10 * ps,
-		sc(6),
+		shadow_v,
 		rl.Color{0, 0, 0, 90},
 	)
 }

@@ -21,6 +21,8 @@ MAX_PARTICLES :: 500
 MAX_BLOOD :: 200
 MAX_SKID_MARKS :: 80
 MAX_NPCS :: 15
+MAX_GRENADES :: 8
+MAX_EXPLOSION_FLASHES :: 8
 
 // =============================================
 // PLAYER
@@ -56,6 +58,16 @@ BULLET_FEAR_DIST :: f32(120.0)
 // PHYSICS
 // =============================================
 GRAVITY_Z :: f32(980.0)
+
+// =============================================
+// GRENADE
+// =============================================
+GRENADE_MAX_RANGE :: f32(140.0)
+GRENADE_MIN_RANGE :: f32(35.0)
+GRENADE_FLIGHT_TIME :: f32(0.85)
+GRENADE_BLAST_RADIUS :: f32(90.0)
+GRENADE_COOLDOWN :: f32(1.2)
+GRENADE_PREVIEW_STEPS :: 28
 
 // =============================================
 // UTILITY FUNCTIONS

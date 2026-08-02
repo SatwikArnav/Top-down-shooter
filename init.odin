@@ -243,6 +243,7 @@ reset_game :: proc(game_map: ^TiledMap) {
 
 	casing_count = 0
 	blood_spot_count = 0
+	clear_grenades()
 
 	for i in 0 ..< MAX_NPCS {
 		spawn_p := get_valid_spawn_pos(game_map, NPC_COLLIDER_R, 50, map_w - 50, 50, map_h - 50)

@@ -55,6 +55,7 @@ main :: proc() {
 		current_gun := guns[current_gun_idx]
 
 		handle_shooting(current_gun, aim, &anim, dt)
+		handle_grenade_input(aim, dt)
 		update_recoil(dt)
 		update_gun_animation(current_gun, &anim, dt)
 		update_casings(dt)
@@ -62,7 +63,9 @@ main :: proc() {
 		resolve_entity_collisions()
 		clamp_npcs_to_map(map_width, map_height)
 		update_bullets(&game_map, dt)
+		update_grenades(dt)
 		update_targets(dt)
+		update_explosion_flashes(dt)
 		update_particles(dt)
 
 		// --- Render ---
@@ -78,10 +81,13 @@ main :: proc() {
 		draw_npcs()
 		draw_car()
 		draw_casings()
+		draw_grenades()
 		draw_bullets()
+		draw_explosion_flashes()
 		draw_particles()
 
 		if !car.occupied {
+			draw_grenade_preview(aim)
 			draw_player_and_gun(current_gun, aim, anim)
 		}
 		rl.EndMode2D()

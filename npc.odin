@@ -397,18 +397,3 @@ draw_npcs :: proc() {
 		}
 	}
 }
-
-draw_npc_shadows :: proc() {
-	for npc_idx in 0 ..< MAX_NPCS {
-		npc := npcs[npc_idx]
-		if !npc.destroyed {
-			rl.DrawEllipse(
-				i32(npc.pos.x + npc.width / 2),
-				i32(npc.pos.y + npc.height),
-				npc.width * 0.4,
-				sc(6),
-				rl.Color{0, 0, 0, 80},
-			)
-		}
-	}
-}
